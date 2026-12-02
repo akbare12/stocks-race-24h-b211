@@ -20,6 +20,7 @@ const PACER_FIRST = 120;
 const PACER_USD = 6n * MIC;
 const FILLED_TARGET = 30;
 const LAST_ORDER_BAR = 1438;
+const MAX_ORDERS = 16;
 
 type Lot = {
   id: string;
@@ -99,7 +100,7 @@ await runBars({
     const queuedBySymbol = new Map<string, bigint>();
 
     const pushSell = (lot: Lot): boolean => {
-      if (orders.length >= 16 || lot.selling || lot.qty <= 0n) return false;
+      if (orders.length >= MAX_ORDERS || lot.selling || lot.qty <= 0n) return false;
       const held = state.positions.get(lot.symbol)?.qty ?? 0n;
       const qty = lot.qty < held ? lot.qty : held;
       if (qty <= 0n) return false;
@@ -117,7 +118,7 @@ await runBars({
     };
 
     const pushBuy = (kind: string, symbol: string, target: bigint): boolean => {
-      if (orders.length >= 16) return false;
+      if (orders.length >= MAX_ORDERS) return false;
       const room = state.weightRoom(symbol) - (queuedBySymbol.get(symbol) ?? 0n);
       const spendable = state.cash - queuedBuys - RESERVE;
       if (room < target || spendable < target) return false;
